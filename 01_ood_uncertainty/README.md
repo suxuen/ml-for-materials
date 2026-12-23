@@ -97,62 +97,78 @@ Ranking B-site cation pair groups from largest to smallest RMSE/spread deviation
 
 We generated some B-pair descriptors to check for any underlying correlations.
 
-| Descriptor                | Property                                         |
-| ------------------------- | ------------------------------------------------ |
+| Descriptor                | Property                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------- |
 | delta_r_ionic             | abs(r(B1) − r(B2)), Shannon radii for +2 ions using pymatgen (Sn2+ from [ML_Shannon_radii_dict.json]) |
-| delta_electronegativity   | abs(χ(B1) − χ(B2)), Pauling scale using pymatgen |
-| avg_r_ionic               | average ionic radius between B1 and B2           |
-| avg_electronegativity     | average electronegativity between B1 and B2      |
-| n_TM                      | number of transition metal species on B1 and B2  |
-| mean_Eg                   | average band gap of the B-pair                   |
-| element_coverage          | number of B-pairs that share the same element    |
-| nn_distance               | Mean distance, in Magpie feature space, from each composition in the pair to its nearest composition in any other pair |
+| delta_electronegativity   | abs(χ(B1) − χ(B2)), Pauling scale using pymatgen                                      |
+| avg_r_ionic               | average ionic radius between B1 and B2                                                |
+| avg_electronegativity     | average electronegativity between B1 and B2                                           |
+| n_TM                      | number of distinct open-shell transition metal species on B1 and B2                   |
+| mean_Eg                   | average band gap of the B-pair                                                        |
+| element_coverage          | number of B-pairs that share at least one B-site element.                             |
+| nn_distance               | Mean distance, in standardized Magpie feature space, from each composition in the pair to its nearest composition in any other pair |
+| n                         | Number of compositions in the B-pair. Used to check if a descriptor tracks pair size. |
 
 
 
-| All mean_Eg, Spearman rho | RMSE | LOGO MAE | RMSE/spread ratio |    n |
-| ------------------------- | ---- | -------- | ----------------- | ---- |
-| delta_r_ionic             | 0.08 |     0.01 |             -0.02 | 0.17 |
-| delta_electronegativity   | 0.10 |     0.03 |              0.01 | 0.14 |
-| avg_r_ionic               | 0.13 |     0.09 |             -0.01 |-0.11 |
-| avg_electronegativity     | 0.13 |    -0.03 |              0.08 |-0.05 |
-| n_TM                      | 0.27 |    -0.23 |              0.03 | 0.00 |
-| mean_Eg                   | 0.55 |     0.64 |              0.13 | 0.11 |
-| element_coverage          | 0.24 |     0.30 |             -0.01 | 0.54 |
-| nn_distance               | 0.10 |     0.17 |              0.10 | 0.05 |
+| All mean_Eg, Spearman rho |   RMSE |   LOGO MAE |   RMSE/spread ratio |     n |
+|:--------------------------|-------:|-----------:|--------------------:|------:|
+| delta_r_ionic             |   0.08 |       0.01 |               -0.02 |  0.17 |
+| delta_electronegativity   |   0.1  |       0.03 |                0.01 |  0.14 |
+| avg_r_ionic               |   0.13 |       0.09 |               -0.01 | -0.11 |
+| avg_electronegativity     |  -0.13 |      -0.03 |                0.08 | -0.05 |
+| n_TM                      |  -0.44 |      -0.47 |                0.04 |  0.11 |
+| mean_Eg                   |   0.55 |       0.64 |                0.13 |  0.11 |
+| element_coverage          |   0.24 |       0.3  |               -0.01 |  0.54 |
+| nn_distance               |   0.1  |       0.17 |                0.1  |  0.05 |
+| n                         |   0.17 |       0.1  |                0.15 |  1    |
 
-| mean_Eg > 0.1, Spearman rho |  RMSE | LOGO MAE | RMSE/spread ratio |    n |
-| --------------------------- | ----- | -------- | ----------------- | ----- |
-| delta_r_ionic               | -0.27 |    -0.26 |             -0.11 |  0.13 |
-| delta_electronegativity     | -0.23 |    -0.24 |             -0.01 |  0.13 |
-| avg_r_ionic                 | -0.23 |    -0.28 |             -0.16 | -0.22 |
-| avg_electronegativity       |  0.18 |     0.25 |              0.22 |  0.00 |
-| n_TM                        |  0.02 |     0.05 |              0.21 |  0.10 |
-| mean_Eg                     |  0.36 |     0.27 |             -0.23 | -0.16 |
-| element_coverage            |  0.03 |     0.07 |             -0.25 |  0.48 |
-| nn_distance                 |  0.36 |     0.52 |              0.33 |  0.10 |
+| mean_Eg > 0.1, Spearman rho |   RMSE |   LOGO MAE |   RMSE/spread ratio |     n |
+|:----------------------------|-------:|-----------:|--------------------:|------:|
+| delta_r_ionic               |  -0.27 |      -0.26 |               -0.11 |  0.13 |
+| delta_electronegativity     |  -0.23 |      -0.24 |               -0.01 |  0.13 |
+| avg_r_ionic                 |  -0.23 |      -0.28 |               -0.16 | -0.22 |
+| avg_electronegativity       |   0.18 |       0.25 |                0.22 |  0    |
+| n_TM                        |  -0.25 |      -0.24 |                0.24 |  0.27 |
+| mean_Eg                     |   0.36 |       0.27 |               -0.23 | -0.16 |
+| element_coverage            |   0.03 |       0.07 |               -0.25 |  0.48 |
+| nn_distance                 |   0.36 |       0.52 |                0.33 |  0.1  |
+| n                           |  -0    |      -0.07 |                0.02 |  1    |
 
-| mean_Eg <= 0.1, Spearman rho  |  RMSE | LOGO MAE | RMSE/spread ratio |     n |
-| ----------------------------- | ----- | -------- | ----------------- | ----- |
-| delta_r_ionic                 |  0.25 |    -0.01 |              0.04 |  0.17 |
-| delta_electronegativity       |  0.20 |    -0.04 |             -0.08 | -0.01 |
-| avg_r_ionic                   |  0.20 |     0.03 |              0.03 | -0.20 |
-| avg_electronegativity         | -0.23 |     0.04 |              0.01 |  0.00 |
-| n_TM                          | -0.24 |     0.04 |              0.02 |  0.06 |
-| mean_Eg                       |  0.39 |     0.29 |              0.30 |  0.26 |
-| element_coverage              |  0.23 |     0.17 |              0.28 |  0.58 |
-| nn_distance                   |  0.06 |     0.25 |             -0.05 |  0.13 |
+| mean_Eg <= 0.1, Spearman rho  |   RMSE |   LOGO MAE |   RMSE/spread ratio |     n |
+|:------------------------------|-------:|-----------:|--------------------:|------:|
+| delta_r_ionic                 |   0.25 |      -0.01 |                0.04 |  0.17 |
+| delta_electronegativity       |   0.2  |      -0.04 |               -0.08 | -0.01 |
+| avg_r_ionic                   |   0.2  |       0.03 |                0.03 | -0.2  |
+| avg_electronegativity         |  -0.23 |       0.04 |                0.01 |  0    |
+| n_TM                          |  -0.25 |      -0.06 |                0.08 |  0.15 |
+| mean_Eg                       |   0.39 |       0.29 |                0.3  |  0.26 |
+| element_coverage              |   0.23 |       0.17 |                0.28 |  0.58 |
+| nn_distance                   |   0.06 |       0.25 |               -0.05 |  0.13 |
+| n                             |   0.36 |       0.22 |                0.26 |  1    |
 
-Across all pairs, RMSE and LOGO MAE appears to mainly track band gap size (mean_Eg), with ρ of 0.55 and 0.64 respectively.
-Restricting the analysis to semiconductor pairs (mean gap > 0.1 eV, n = 81) significantly reduced correlation with mean_Eg, down to 0.36 and 0.27 respectively. This suggests the model does pretty well when both metallic and semiconducting systems are included. Figures/3_cation_pair_all_mean_Eg.png shows the scatter including all mean_Eg; Figures/3_cation_pair_semicond_mean_Eg.png is the scatter with mean_Eg<=0.1eV removed; Figures/3_cation_pair_metal_mean_Eg.png is the scatter with mean_Eg>0.1eV removed.
+Across all pairs, RMSE and LOGO MAE appear to mainly track band gap size (mean_Eg), with ρ of 0.55 and 0.64 respectively.
+Restricting the analysis to semiconductor pairs (mean gap > 0.1 eV, n = 81) significantly reduced correlation with mean_Eg, down to 0.36 and 0.27 respectively. 
 
-In the metallic subset (mean_Eg ≤ 0.1 eV, 54 pairs), errors range up to about 0.5 eV RMSE, but most pairs cluster near zero error. In the semiconducting subset (mean_Eg > 0.1 eV, 81 pairs), points are more dispersed with a loose positive trend. Within each subset, ρ between RMSE and mean_Eg is moderate (0.39 metallic, 0.36 semiconducting), but combining them gives 0.55. This points to an aggregation effect.Metallic pairs have both the lowest band gaps and mostly the lowest errors, so combining the two groups adds a between-group trend that could explain the inflated ρ beyond either group alone. Analyzing semiconductors and metals separately avoids this.
+![All pairs](Figures/3_cation_pair_all_mean_Eg.png) 
 
-Simple B-site descriptors (radius and electronegativity differences and averages, transition-metal count) show weak and inconsistent correlations with error. The most consistent signal is distance from the training data in Magpie feature space: among semiconducting pairs (mean_Eg>0.1), chemistries farther from the training data have larger errors (ρ = 0.36 RMSE, 0.52 LOGO MAE), and the ensemble increasingly underestimates those errors (ρ = 0.33).
+shows the scatter including all mean_Eg; 
 
+![Semiconductors](Figures/3_cation_pair_semicond_mean_Eg.png) 
 
+shows the scatter with mean_Eg<=0.1eV removed; 
+
+![Metals](Figures/3_cation_pair_metal_mean_Eg.png) 
+
+shows the scatter with mean_Eg>0.1eV removed.
+
+Within metallic pairs (mean_Eg ≤ 0.1 eV, 54 pairs), no descriptor shows a consistent correlation across the three error measures. In this set, errors range up to about 0.5 eV RMSE, but most pairs cluster near zero error. In the semiconducting subset (mean_Eg > 0.1 eV, 81 pairs), points are more dispersed with a loose positive trend. Within each subset, ρ between RMSE and mean_Eg is moderate (0.39 metallic, 0.36 semiconducting), but combining them gives 0.55. This points to an aggregation effect. Metallic pairs have both the lowest band gaps and mostly the lowest errors, so combining the two groups adds a between-group trend that could explain the inflated ρ beyond either group alone. Analyzing semiconductors and metals separately avoids this.
+
+Simple B-site descriptors (radius and electronegativity differences and averages, transition-metal count) show weak and inconsistent correlations with error. The most consistent signal is distance from the training data in Magpie feature space: among semiconducting pairs (mean_Eg>0.1), chemistries farther from the training data have larger errors (ρ = 0.36 RMSE, 0.52 LOGO MAE), and the ensemble increasingly underestimates those errors (ρ = 0.33). Note though, nn_distance is measured in Magpie feature space, which may not reflect chemical similarity. With 8 descriptors and 3 error measures, moderate correlations (|ρ| ≈ 0.2–0.3) can occur by pure chance, so only the distance result is treated as significant.
+
+These results agree with the grouped-CV result: the model has larger errors, and is more overconfident, for chemistries very different from its training data. Objective 2 will test if more information (such as in structure-based models) about each composition reduces this effect.
 
 
 ## To-do
-1. Chemistry specific analysis. Per cation-pair or per element
+1. 
 2. 
