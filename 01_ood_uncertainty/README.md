@@ -170,5 +170,5 @@ These results agree with the grouped-CV result: the model has larger errors, and
 
 
 ## To-do
-1. 
-2. 
+1. Add analysis write up for median analysis
+2. Add analysis write up for spearman rho at multiple descriptor cutoffs (cluster analysis)
