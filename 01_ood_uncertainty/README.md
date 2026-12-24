@@ -105,7 +105,7 @@ We generated some B-pair descriptors to check for any underlying correlations.
 | avg_electronegativity     | average electronegativity between B1 and B2                                           |
 | n_TM                      | number of distinct open-shell transition metal species on B1 and B2                   |
 | mean_Eg                   | average band gap of the B-pair                                                        |
-| element_coverage          | number of B-pairs that share at least one B-site element.                             |
+| element_coverage          | number of other B-pairs that share at least one B-site element.                       |
 | nn_distance               | Mean distance, in standardized Magpie feature space, from each composition in the pair to its nearest composition in any other pair |
 | n                         | Number of compositions in the B-pair. Used to check if a descriptor tracks pair size. |
 
@@ -150,25 +150,91 @@ We generated some B-pair descriptors to check for any underlying correlations.
 Across all pairs, RMSE and LOGO MAE appear to mainly track band gap size (mean_Eg), with ρ of 0.55 and 0.64 respectively.
 Restricting the analysis to semiconductor pairs (mean gap > 0.1 eV, n = 81) significantly reduced correlation with mean_Eg, down to 0.36 and 0.27 respectively. 
 
-![All pairs](Figures/3_cation_pair_all_mean_Eg.png) 
+**Figure 3a.** Pair RMSE and LOGO MAE vs mean band gap, all pairs. 
+![All pairs](Figures/3_cation_pair_all_mean_Eg.png)
 
-shows the scatter including all mean_Eg; 
+**Figure 3b.** Pair RMSE and LOGO MAE vs mean band gap, semiconductors (mean_Eg>0.1eV). 
+![Semiconductors](Figures/3_cation_pair_semicond_mean_Eg.png)
 
-![Semiconductors](Figures/3_cation_pair_semicond_mean_Eg.png) 
+**Figure 3b.** Pair RMSE and LOGO MAE vs mean band gap, metals (mean_Eg<=0.1eV). 
+![Metals](Figures/3_cation_pair_metal_mean_Eg.png)
 
-shows the scatter with mean_Eg<=0.1eV removed; 
+Within metallic pairs (mean_Eg ≤ 0.1 eV, 54 pairs), no descriptor shows a consistent correlation across the three error measures. In this set, errors range up to about 0.5 eV RMSE, but most pairs cluster near zero error. In the semiconducting subset (mean_Eg > 0.1 eV, 81 pairs), points are more dispersed with a loose positive trend. Within each subset, ρ between RMSE and mean_Eg is moderate (0.39 metallic, 0.36 semiconducting), but combining them gives 0.55. This points to a clustering effect. Metallic pairs have both the lowest band gaps and mostly the lowest errors, so combining the two groups adds a between-group trend that could explain the inflated ρ beyond either group alone. Analyzing semiconductors and metals separately avoids this.
 
-![Metals](Figures/3_cation_pair_metal_mean_Eg.png) 
+Simple B-site descriptors (radius and electronegativity differences and averages, transition-metal count) show weak and inconsistent correlations with error. n_TM correlates negatively with error across all pairs (ρ ≈ −0.45), but it also correlates with mean_Eg (ρ = X), so this likely reflects the band-gap effect.
 
-shows the scatter with mean_Eg>0.1eV removed.
+spearman rho between n_TM and mean_Eg: -0.808
 
-Within metallic pairs (mean_Eg ≤ 0.1 eV, 54 pairs), no descriptor shows a consistent correlation across the three error measures. In this set, errors range up to about 0.5 eV RMSE, but most pairs cluster near zero error. In the semiconducting subset (mean_Eg > 0.1 eV, 81 pairs), points are more dispersed with a loose positive trend. Within each subset, ρ between RMSE and mean_Eg is moderate (0.39 metallic, 0.36 semiconducting), but combining them gives 0.55. This points to an aggregation effect. Metallic pairs have both the lowest band gaps and mostly the lowest errors, so combining the two groups adds a between-group trend that could explain the inflated ρ beyond either group alone. Analyzing semiconductors and metals separately avoids this.
+The most consistent signal is distance from the training data in Magpie feature space: among semiconducting pairs (mean_Eg>0.1), chemistries farther from the training data have larger errors (ρ = 0.36 RMSE, 0.52 LOGO MAE), and the ensemble increasingly underestimates those errors (ρ = 0.33). (This correlation becomes stronger above 0.5–1 eV; see the cutoff analysis below) Note though, nn_distance is measured in Magpie feature space, which may not reflect chemical similarity. With 8 descriptors and 3 error measures, moderate correlations (|ρ| ≈ 0.2–0.3) can occur by pure chance, so only the distance result is treated as significant.
 
-Simple B-site descriptors (radius and electronegativity differences and averages, transition-metal count) show weak and inconsistent correlations with error. The most consistent signal is distance from the training data in Magpie feature space: among semiconducting pairs (mean_Eg>0.1), chemistries farther from the training data have larger errors (ρ = 0.36 RMSE, 0.52 LOGO MAE), and the ensemble increasingly underestimates those errors (ρ = 0.33). Note though, nn_distance is measured in Magpie feature space, which may not reflect chemical similarity. With 8 descriptors and 3 error measures, moderate correlations (|ρ| ≈ 0.2–0.3) can occur by pure chance, so only the distance result is treated as significant.
+Taking a step back, visual inspection of the scatter plots for **all pairs** shows a dense low-error group below about 0.5–1 eV. We examine how the correlations change with the cutoff, compared to the 0.1 eV used above.
 
-These results agree with the grouped-CV result: the model has larger errors, and is more overconfident, for chemistries very different from its training data. Objective 2 will test if more information (such as in structure-based models) about each composition reduces this effect.
+### Cutoff analysis.
+
+Splitting pairs at several mean band gap cutoffs shows that the relation between band gap and error is not monotonic. Below the cutoff, error increases with band gap (ρ ≈ 0.4–0.6). Above 0.5–1 eV, it decreases (ρ ≈ −0.3 to −0.5). The largest pair errors occur at mean band gaps of about 1–2 eV, a range relevant for photovoltaic screening.
+
+#### Spearman rho between mean_Eg and RMSE/LOGO MAE
+Spearman for lower than threshold value
+|   threshold (eV) |   n_points |   rho (RMSE) |   rho (LOGO MAE) |
+|-----------------:|-----------:|-------------:|-----------------:|
+|              0.1 |         54 |         0.39 |             0.29 |
+|              0.5 |         82 |         0.39 |             0.52 |
+|              1   |         91 |         0.48 |             0.55 |
+|              1.5 |         93 |         0.51 |             0.57 |
+---
+Spearman for higher than threshold value
+|   threshold (eV) |   n_points |   rho (RMSE) |   rho (LOGO MAE) |
+|-----------------:|-----------:|-------------:|-----------------:|
+|              0.1 |         81 |         0.36 |             0.27 |
+|              0.5 |         53 |        -0.25 |            -0.14 |
+|              1   |         44 |        -0.34 |            -0.5  |
+|              1.5 |         42 |        -0.32 |            -0.44 |
+---
+
+Above the cutoff, error also increases with distance from the training data in Magpie feature space (ρ ≈ 0.56–0.66). Below it, the correlation is weak.
+#### Spearman rho between nn_distance and RMSE/LOGO MAE
+Spearman for lower than threshold value
+|   threshold (eV) |   n_points |   rho (RMSE) |   rho (LOGO MAE) |
+|-----------------:|-----------:|-------------:|-----------------:|
+|              0.1 |         54 |         0.06 |             0.25 |
+|              0.5 |         82 |         0.21 |             0.35 |
+|              1   |         91 |         0.13 |             0.3  |
+|              1.5 |         93 |         0.13 |             0.3  |
+---
+Spearman for higher than threshold value
+|   threshold (eV) |   n_points |   rho (RMSE) |   rho (LOGO MAE) |
+|-----------------:|-----------:|-------------:|-----------------:|
+|              0.1 |         81 |         0.36 |             0.52 |
+|              0.5 |         53 |         0.58 |             0.64 |
+|              1   |         44 |         0.56 |             0.66 |
+|              1.5 |         42 |         0.56 |             0.66 |
+---
+
+### Typical error per group. Using a 1 eV cutoff:
+|                  |   n_pairs |   median RMSE (eV) |   median LOGO MAE (eV) |
+|:-----------------|----------:|-------------------:|-----------------------:|
+| mean_Eg ≤ 1.0 eV |        91 |              0.131 |                  0.079 |
+| mean_Eg > 1.0 eV |        44 |              0.298 |                  0.179 |
+
+
+#### Spearman rho between mean_Eg and nn_distance
+Spearman rho between mean_Eg and nn_distance shows that **the two effects are linked.** Above 1 eV, nn_distance and mean_Eg are strongly anti-correlated (ρ = −0.70, 44 pairs; −0.48 above 0.5 eV, 53 pairs). The widest-gap pairs lie closest to the training data, and pairs at about 1–2 eV lie farthest. The decrease of error with band gap and its increase with distance are therefore not independent, and this analysis cannot determine which is the cause. The cutoffs were chosen by visual inspection, so this analysis is exploratory. All errors are relative to DFT band gaps.
+| cutoff (eV) | n_pairs |     ρ |
+|:------------|--------:|------:|
+|         0.5 |      53 | -0.48 |
+|         1.0 |      44 | -0.7  |
+
+
+
+These results agree with the grouped-CV result: errors are larger for chemistries farther from the training data. Above about 1 eV, this effect cannot be separated from band gap size, because the two are strongly linked. Objective 2 will test if structure-based models reduce these errors.
+
 
 
 ## To-do
-1. Add analysis write up for median analysis
-2. Add analysis write up for spearman rho at multiple descriptor cutoffs (cluster analysis)
+Apply below sequence:
+1. All pairs: Spearman ρ (starting observation)                                             [done, written]
+2. Split at 0.1 eV: Spearman ρ for each side                                                [done, written]
+3. Scatter plots: visual inspection shows the low-error group continues to about 0.5–1 eV   [done, needs rewrite]
+4. Spearman ρ at several cutoffs (0.1, 0.5, 1 eV)                                           [done, not written]
+5. Medians at the chosen cutoff: the typical error of each group                            [redo at 1eV cutoff]
+6. Check: ρ between nn_distance and mean_Eg above the cutoff                                [not done]
