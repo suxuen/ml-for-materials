@@ -5,7 +5,16 @@
 
 Here we perform uncertainty analyses using regression model(s) on my halide perovskite dataset ([DOI: 10.1021/acs.chemmater.6c00830](https://doi.org/10.1021/acs.chemmater.6c00830)). The purpose is to evaluate model performance on data that differs significantly from the training data, i.e. to test the models' ability to extrapolate accurately (model generalizability).
 
-## Results so far
+## Summary of Results
+- Random splits understate error on unseen B-site chemistry by about 2×.
+- Grouped bagging gives the more useful uncertainty, but it is still overconfident on new chemistry.
+- Errors are largest at about 1–2 eV and far from the training data (measured as mean distance in standardized Magpie feature space). These two effects are linked.
+
+## To-do
+1. Add list of skipped items
+2. Add limitations of study
+
+## Results
 1. We replicated our random and grouped CV MAE and stdev from our starting point. The resulting MAE and stdev for grouped CV differed slightly likely due to different grouped fold assignments but within one standard deviation of each other.
 
 | HGB        | Starting Point     | This work          |
@@ -228,13 +237,3 @@ Spearman rho between mean_Eg and nn_distance shows that **the two effects are li
 
 These results agree with the grouped-CV result: errors are larger for chemistries farther from the training data. Above about 1 eV, this effect cannot be separated from band gap size, because the two are strongly linked. Objective 2 will test if structure-based models reduce these errors.
 
-
-
-## To-do
-Apply below sequence:
-1. All pairs: Spearman ρ (starting observation)                                             [done, written]
-2. Split at 0.1 eV: Spearman ρ for each side                                                [done, written]
-3. Scatter plots: visual inspection shows the low-error group continues to about 0.5–1 eV   [done, needs rewrite]
-4. Spearman ρ at several cutoffs (0.1, 0.5, 1 eV)                                           [done, not written]
-5. Medians at the chosen cutoff: the typical error of each group                            [redo at 1eV cutoff]
-6. Check: ρ between nn_distance and mean_Eg above the cutoff                                [not done]
